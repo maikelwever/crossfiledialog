@@ -30,6 +30,8 @@ def set_last_cwd(cwd):
 
 
 def run_osascript(script):
+    # Handle User canceled by number, independent of the system language.
+    script = 'try\n' + script + '\non error number -128\nreturn ""\nend try'
     process = Popen(['osascript', '-e', script], stdout=PIPE, stderr=PIPE)
     stdout, stderr = process.communicate()
 
@@ -49,7 +51,11 @@ def _escape_applescript_string(s):
     return s.replace("\\", "\\\\").replace('"', '\\"')
 
 
-def open_file(title=strings.open_file, start_dir=None, filter=None):
+def open_file(
+    title: str = strings.open_file,
+    start_dir: "str | None" = None,
+    filter=None,
+) -> "str | None":
     """
     Open a file selection dialog for selecting a file using AppleScript (osascript).
 
@@ -60,7 +66,7 @@ def open_file(title=strings.open_file, start_dir=None, filter=None):
         filter (str, list, dict, optional): The filter for file types to display.
 
     Returns:
-        str: The selected file's path.
+        str or None: The selected file's path, or None if cancelled.
 
     Example:
         result = open_file(title="Select a file", start_dir="/path/to/starting/directory", filter="*.txt")
@@ -93,15 +99,19 @@ def open_file(title=strings.open_file, start_dir=None, filter=None):
         if file_types:
             # AppleScript expects a list of file types as {"txt", "md"}
             script += ' of type {' + ", ".join([f'"{_escape_applescript_string(ext)}"' for ext in file_types]) + '}'
-    script += '\nPOSIX path of chosenFile'
+    script += '\nreturn POSIX path of chosenFile'
 
     result = run_osascript(script)
     if result:
         set_last_cwd(result)
-    return result
+    return result or None
 
 
-def open_multiple(title=strings.open_multiple, start_dir=None, filter=None):
+def open_multiple(
+    title: str = strings.open_multiple,
+    start_dir: "str | None" = None,
+    filter=None,
+) -> "list[str]":
     """
     Open a file selection dialog for selecting multiple files using AppleScript (osascript).
 
@@ -112,7 +122,7 @@ def open_multiple(title=strings.open_multiple, start_dir=None, filter=None):
         filter (str, list, dict, optional): The filter for file types to display.
 
     Returns:
-        list[str]: A list of selected file paths.
+        list[str]: A list of selected file paths, or an empty list if cancelled.
 
     Example:
         result = open_multiple(title="Select multiple files",
@@ -156,7 +166,7 @@ def open_multiple(title=strings.open_multiple, start_dir=None, filter=None):
     return []
 
 
-def save_file(title=strings.save_file, start_dir=None):
+def save_file(title: str = strings.save_file, start_dir: "str | None" = None) -> "str | None":
     """
     Open a save file dialog using AppleScript (osascript).
 
@@ -166,7 +176,7 @@ def save_file(title=strings.save_file, start_dir=None):
         start_dir (str, optional): The starting directory for the dialog.
 
     Returns:
-        str: The selected file's path for saving.
+        str or None: The selected file's path for saving, or None if cancelled.
 
     Example:
         result = save_file(title="Save file", start_dir="/path/to/starting/directory")
@@ -176,15 +186,18 @@ def save_file(title=strings.save_file, start_dir=None):
         script += f' with prompt "{_escape_applescript_string(title)}"'
     if start_dir:
         script += f' default location POSIX file "{_escape_applescript_string(start_dir)}"'
-    script += '\nPOSIX path of saveFile'
+    script += '\nreturn POSIX path of saveFile'
 
     result = run_osascript(script)
     if result:
         set_last_cwd(result)
-    return result
+    return result or None
 
 
-def choose_folder(title=strings.choose_folder, start_dir=None):
+def choose_folder(
+    title: str = strings.choose_folder,
+    start_dir: "str | None" = None,
+) -> "str | None":
     """
     Open a folder selection dialog using AppleScript (osascript).
 
@@ -194,7 +207,7 @@ def choose_folder(title=strings.choose_folder, start_dir=None):
         start_dir (str, optional): The starting directory for the dialog.
 
     Returns:
-        str: The selected folder's path.
+        str or None: The selected folder's path, or None if cancelled.
 
     Example:
         result = choose_folder(title="Select folder", start_dir="/path/to/starting/directory")
@@ -204,12 +217,12 @@ def choose_folder(title=strings.choose_folder, start_dir=None):
         script += f' with prompt "{_escape_applescript_string(title)}"'
     if start_dir:
         script += f' default location POSIX file "{_escape_applescript_string(start_dir)}"'
-    script += '\nPOSIX path of chosenFolder'
+    script += '\nreturn POSIX path of chosenFolder'
 
     result = run_osascript(script)
     if result:
         set_last_cwd(result)
-    return result
+    return result or None
 
 
 __all__ = ['open_file', 'open_multiple', 'save_file', 'choose_folder']

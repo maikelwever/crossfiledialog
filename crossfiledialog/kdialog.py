@@ -61,7 +61,11 @@ def run_kdialog(*args, **kwargs):
     return stdout.strip()
 
 
-def open_file(title=strings.open_file, start_dir=None, filter=None):
+def open_file(
+    title: str = strings.open_file,
+    start_dir: "str | None" = None,
+    filter=None,
+) -> "str | None":
     """
     Open a file selection dialog for selecting a file using KDialog.
 
@@ -72,7 +76,7 @@ def open_file(title=strings.open_file, start_dir=None, filter=None):
         filter (str, list, dict, optional): The filter for file types to display.
 
     Returns:
-        str: The selected file's path.
+        str or None: The selected file's path, or None if cancelled.
 
     Example:
         result = open_file(title="Select a file", start_dir="/path/to/starting/directory", filter="*.txt")
@@ -117,10 +121,14 @@ def open_file(title=strings.open_file, start_dir=None, filter=None):
     result = run_kdialog('getopenfilename', **kdialog_kwargs)
     if result:
         set_last_cwd(result)
-    return result
+    return result or None
 
 
-def open_multiple(title=strings.open_multiple, start_dir=None, filter=None):
+def open_multiple(
+    title: str = strings.open_multiple,
+    start_dir: "str | None" = None,
+    filter=None,
+) -> "list[str]":
     """
     Open a file selection dialog for selecting multiple files using KDialog.
 
@@ -131,7 +139,7 @@ def open_multiple(title=strings.open_multiple, start_dir=None, filter=None):
         filter (optional): The filter for file types to display.
 
     Returns:
-        list[str]: A list of selected file paths.
+        list[str]: A list of selected file paths, or an empty list if cancelled.
 
     Example:
         result = open_multiple(title="Select multiple files",
@@ -175,14 +183,14 @@ def open_multiple(title=strings.open_multiple, start_dir=None, filter=None):
             raise ValueError("Invalid filter")
 
     result = run_kdialog('getopenfilename', 'multiple', **kdialog_kwargs)
+    if not result:
+        return []
     result_list = list(map(str.strip, result.split(' ')))
-    if result_list:
-        set_last_cwd(result_list[0])
-        return result_list
-    return []
+    set_last_cwd(result_list[0])
+    return result_list
 
 
-def save_file(title=strings.save_file, start_dir=None):
+def save_file(title: str = strings.save_file, start_dir: "str | None" = None) -> "str | None":
     """
     Open a save file dialog using KDialog.
 
@@ -192,7 +200,7 @@ def save_file(title=strings.save_file, start_dir=None):
         start_dir (str, optional): The starting directory for the dialog.
 
     Returns:
-        str: The selected file's path for saving.
+        str or None: The selected file's path for saving, or None if cancelled.
 
     Example:
         result = save_file(title="Save file", start_dir="/path/to/starting/directory")
@@ -206,10 +214,13 @@ def save_file(title=strings.save_file, start_dir=None):
     result = run_kdialog(*kdialog_args, **kdialog_kwargs)
     if result:
         set_last_cwd(result)
-    return result
+    return result or None
 
 
-def choose_folder(title=strings.choose_folder, start_dir=None):
+def choose_folder(
+    title: str = strings.choose_folder,
+    start_dir: "str | None" = None,
+) -> "str | None":
     """
     Open a folder selection dialog using KDialog.
 
@@ -219,7 +230,7 @@ def choose_folder(title=strings.choose_folder, start_dir=None):
         start_dir (str, optional): The starting directory for the dialog.
 
     Returns:
-        str: The selected folder's path.
+        str or None: The selected folder's path, or None if cancelled.
 
     Example:
         result = choose_folder(title="Select folder", start_dir="/path/to/starting/directory")
@@ -232,7 +243,7 @@ def choose_folder(title=strings.choose_folder, start_dir=None):
     result = run_kdialog('getexistingdirectory', **kdialog_kwargs)
     if result:
         set_last_cwd(result)
-    return result
+    return result or None
 
 
 __all__ = ['open_file', 'open_multiple', 'save_file', 'choose_folder']

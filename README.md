@@ -26,7 +26,7 @@ foldername = crossfiledialog.choose_folder()
 
 ## Documentation
 ```python
-crossfiledialog.open_file(title, start_dir, filter) -> str
+crossfiledialog.open_file(title, start_dir, filter) -> str | None
 ```
 Open a file selection dialog for selecting a file.
 
@@ -41,7 +41,7 @@ Parameters:
    - a dictionary mapping descriptions to wildcards (e.g.: `{"PDF-Files": "*.pdf", "Python Project": ["\*.py", "*.md"]}`)
 
 Returns:
- - str: The selected file's path.
+ - str or None: The selected file's path, or `None` if cancelled.
 
 ---
 
@@ -61,12 +61,12 @@ Parameters:
    - a dictionary mapping descriptions to wildcards (e.g.: `{"PDF-Files": "*.pdf", "Python Project": ["\*.py", "*.md"]}`)
 
 Returns:
- - list[str]: A list of selected file paths.
+ - list[str]: A list of selected file paths, or `[]` if cancelled.
 
 ---
 
 ```python
-crossfiledialog.save_file(title, start_dir) -> str
+crossfiledialog.save_file(title, start_dir) -> str | None
 ```
 Open a save file dialog.
 
@@ -75,12 +75,12 @@ Parameters:
  - start_dir (str, optional) — The starting directory for the dialog.
 
 Returns:
- - str: The selected file's path for saving.
+ - str or None: The selected file's path for saving, or `None` if cancelled.
 
 ---
 
 ```python
-crossfiledialog.choose_folder(title, start_dir) -> str
+crossfiledialog.choose_folder(title, start_dir) -> str | None
 ```
 Open a folder selection dialog.
 
@@ -89,7 +89,7 @@ Parameters:
  - start_dir (str, optional) — The starting directory for the dialog.
 
 Returns:
- - str: The selected folder's path.
+ - str or None: The selected folder's path, or `None` if cancelled.
 
 ## Licence
 

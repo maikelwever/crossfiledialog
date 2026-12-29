@@ -118,7 +118,7 @@ def _shell_item_from_path(path: str):
     return _ComObj(ptr)
 
 
-def _shell_item_path(item: _ComObj) -> str:
+def _shell_item_path(item: _ComObj) -> "str | None":
     # IShellItem::GetDisplayName(SIGDN_FILESYSPATH) -> Python str (or None).
     name_ptr = ctypes.c_wchar_p()
     fn = ctypes.WINFUNCTYPE(
@@ -238,7 +238,7 @@ def _configure_dialog(dialog: _ComObj, title, start_dir, filter, extra_options: 
     _apply_filter(dialog, filter)
 
 
-def _show_and_get_single(dialog: _ComObj) -> str:
+def _show_and_get_single(dialog: _ComObj) -> "str | None":
     # Show the dialog and return the single selected path, or None on cancel.
     hr = dialog.call(_VT_SHOW, ctypes.c_int, ctypes.c_void_p, _dialog_owner())
     if hr != S_OK:
@@ -384,7 +384,11 @@ def _dialog_owner() -> ctypes.c_void_p:
 # ---------------------------------------------------------------------------
 
 
-def open_file(title=strings.open_file, start_dir=None, filter=None):
+def open_file(
+    title: str = strings.open_file,
+    start_dir: "str | None" = None,
+    filter=None,
+) -> "str | None":
     """
     Open a file selection dialog using the Common Item Dialog API.
 
@@ -414,7 +418,11 @@ def open_file(title=strings.open_file, start_dir=None, filter=None):
     return path
 
 
-def open_multiple(title=strings.open_multiple, start_dir=None, filter=None) -> list:
+def open_multiple(
+    title: str = strings.open_multiple,
+    start_dir: "str | None" = None,
+    filter=None,
+) -> "list[str]":
     """
     Open a multi-select file dialog using the Common Item Dialog API.
 
@@ -495,7 +503,12 @@ def open_multiple(title=strings.open_multiple, start_dir=None, filter=None) -> l
     return paths
 
 
-def save_file(title=strings.save_file, start_dir=None, filter=None, default_name=None):
+def save_file(
+    title: str = strings.save_file,
+    start_dir: "str | None" = None,
+    filter=None,
+    default_name: "str | None" = None,
+) -> "str | None":
     """
     Open a save-as dialog using the Common Item Dialog API.
  
@@ -539,7 +552,7 @@ def save_file(title=strings.save_file, start_dir=None, filter=None, default_name
     return path
 
 
-def choose_folder(title: str = "Select folder", start_dir: str = None) -> str:
+def choose_folder(title: str = "Select folder", start_dir: "str | None" = None) -> "str | None":
     """
     Open a folder selection dialog using Common Item Dialog API.
 
